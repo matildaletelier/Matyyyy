@@ -1,0 +1,186 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini-Quiz: Canciones Populares en Spotify Chile 2025</title>
+    <style>
+        /* Estilo general del cuerpo */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+
+        /* Estilo del contenedor del quiz */
+        #quiz-container {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        /* Estilo de la pregunta */
+        .question {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        /* Estilo de los botones de opciones */
+        .option-btn {
+            display:  block;
+            width: 80%;
+            margin: 10px auto;
+            padding: 10px;
+            font-size: 1em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        /* Colores personalizados para cada botón */
+        .option-btn.q1-opt1, .option-btn.q2-opt1 { background-color: #ff6f61; color: white; }
+        .option-btn.q1-opt2, .option-btn.q2-opt2 { background-color: #6b7280; color: white; }
+        .option-btn.q1-opt3, .option-btn.q2-opt3 { background-color: #10b981; color: white; }
+
+        /* Efecto hover para los botones */
+        .option-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Estilo del mensaje de retroalimentación */
+        .feedback {
+            margin-top: 20px;
+            font-size: 1.2em;
+            color: #333;
+        }
+
+        /* Ocultar plantillas no activas */
+        .question-container {
+            display: none;
+        }
+
+        /* Mostrar plantilla activa */
+        .question-container.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Contenedor principal del quiz -->
+    <div id="quiz-container">
+        <!-- Plantilla para la primera pregunta -->
+        <div class="question-container active" id="question1-container">
+            <div class="question">¿Cuál es la canción más escuchada en Spotify Chile en 2025?</div>
+            <button class="option-btn q1-opt1" onclick="checkAnswer(1, 1)">TODO KE VER - Jere Klein</button>
+            <button class="option-btn q1-opt2" onclick="checkAnswer(1, 2)">Destello - Kidd Voodoo</button>
+            <button class="option-btn q1-opt3" onclick="checkAnswer(1, 3)">BAILAME ASI - Katteyes</button>
+            <div class="feedback" id="feedback1"></div>
+        </div>
+
+        <!-- Plantilla para la segunda pregunta -->
+        <div class="question-container" id="question2-container">
+            <div class="question">¿Qué canción de Kidd Voodoo fue muy popular en Spotify Chile en abril 2025?</div>
+            <button class="option-btn q2-opt1" onclick="checkAnswer(2, 1)">PONTE LOKITA</button>
+            <button class="option-btn q2-opt2" onclick="checkAnswer(2, 2)">SATIROLOGIA</button>
+            <button class="option-btn q2-opt3" onclick="checkAnswer(2, 3)">QLOO</button>
+            <div class="feedback" id="feedback2"></div>
+        </div>
+    </div>
+
+    <script>
+        // Función para verificar la respuesta seleccionada y cambiar de plantilla
+        function checkAnswer(question, option) {
+            const feedback = document.getElementById(`feedback${question}`);
+            const currentContainer = document.getElementById(`question${question}-container`);
+
+            // Evaluar la pregunta y opción seleccionada
+            if (question === 1) {
+                switch(option) {
+                    case 1:
+                        feedback.innerHTML = '¡Correcto! "TODO KE VER" de Jere Klein lidera las listas con 444,268 reproducciones en Spotify Chile.';
+                        feedback.style.color = '#10b981';
+                        break;
+                    case 2:
+                        feedback.innerHTML = 'No, "Destello" de Kidd Voodoo está en segundo lugar con 287,999 reproducciones. ¡Inténtalo de nuevo!';
+                        feedback.style.color = '#ff6f61';
+                        break;
+                    case 3:
+                        feedback.innerHTML = 'Casi, "BAILAME ASI" de Katteyes está en tercer lugar con 246,305 reproducciones. ¡Prueba otra vez!';
+                        feedback.style.color = '#ff6f61';
+                        break;
+                }
+                // Mostrar la siguiente pregunta después de un breve retraso
+                setTimeout(() => {
+                    currentContainer.classList.remove('active');
+                    document.getElementById('question2-container').classList.add('active');
+                }, 1000);
+            } else if (question === 2) {
+                switch(option) {
+                    case 1:
+                        feedback.innerHTML = '¡Correcto! "PONTE LOKITA" de Katteyes con Kidd Voodoo fue número 1 en Spotify Chile en abril 2025.';
+                        feedback.style.color = '#10b981';
+                        break;
+                    case 2:
+                        feedback.innerHTML = 'No, "SATIROLOGIA" es un álbum de Kidd Voodoo, no una canción. ¡Inténtalo de nuevo!';
+                        feedback.style.color = '#ff6f61';
+                        break;
+                    case 3:
+                        feedback.innerHTML = 'Casi, "QLOO" de Young Cister y Kreamly fue popular, pero no es de Kidd Voodoo. ¡Prueba otra vez!';
+                        feedback.style.color = '#ff6f61';
+                        break;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
